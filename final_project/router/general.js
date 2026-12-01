@@ -150,10 +150,82 @@ public_users.get('/async/books', async function (req, res) {
     } catch (error) {
         // Display the actual error in the server terminal
         console.error("Axios error:", error.message);
-        
+
         // Handle errors when retrieving books
         return res.status(500).json({
             message: "Error retrieving books"
+        });
+    }
+});
+
+// Task 11: Get books details by ISBN using async-await and Axios
+public_users.get('/async/isbn/:isbn', async function (req, res) {
+    // Retrieve the ISBN from the request parameters
+    const isbn = req.params.isbn;
+
+    try {
+        // Retrieve book details asynchronously using Axios
+        const response = await axios.get(
+            `http://127.0.0.1:5000/isbn/${encodeURIComponent(isbn)}`, {
+                proxy: false,
+                timeout: 5000
+            }
+        );
+        // Return the book details
+        return res.status(200).send(
+            JSON.stringify(response.data, null, 4)
+        );
+    } catch (error) {
+        // Display the error in the server terminal
+        console.error("Axios error:", error.message);
+
+        // Check if the book was not found
+        if (error.response && error.response.status === 404) {
+            return res.status(404).json({
+                message: "Book not found"
+            });
+        }
+        // Handle other errors
+        return res.status(500).json({
+            message: " Error retrieving book details"
+        });
+    }
+});
+
+// Task 12: Get book details by author using async-await and Axios
+public_users.get('/async/author/:author', async function (req, res) {
+
+    // Retrieve the author from the request parameters
+    const author = req.params.author;
+
+    try {
+        // Retrieve books by author asynchronously using Axios
+        const response = await axios.get(
+            `http://127.0.0.1:5000/author/${encodeURIComponent(author)}`, {
+                proxy: false,
+                timeout: 5000
+            }
+        );
+
+        // Return all matching books
+        return res.status(200).send(
+            JSON.stringify(response.data, null, 4)
+        );
+
+    } catch (error) {
+        // Display the error in the server terminal
+        console.error("Axios error:", error.message);
+
+        // Check if no books were found
+        if (error.response && error.response.status === 404) {
+            return res.status(404).json({
+                message: "No books found for this author"
+            });
+        }
+
+        // Handle other errors
+        return res.status(500).json({
+            message: "Error retrieving books by author"
         });
     }
 });
