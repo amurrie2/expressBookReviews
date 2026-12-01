@@ -230,4 +230,42 @@ public_users.get('/async/author/:author', async function (req, res) {
     }
 });
 
+// Task 13: Get book details by title using async-await and Axios
+public_users.get('/async/title/:title', async function (req, res) {
+
+    // Retrieve the title from the request parameters
+    const title = req.params.title;
+
+    try {
+        // Retrieve books by title asynchronously using Axios
+        const response = await axios.get(
+            `http://127.0.0.1:5000/title/${encodeURIComponent(title)}`, {
+                proxy: false,
+                timeout: 5000
+            }
+        );
+
+        // Return all matching books
+        return res.status(200).send(
+            JSON.stringify(response.data, null, 4)
+        );
+
+    } catch (error) {
+        // Display the error in the server terminal
+        console.error("Axios error:", error.message);
+
+        // Check if no books were found
+        if (error.response && error.response.status === 404) {
+            return res.status(404).json({
+                message: "No books found with this title"
+            });
+        }
+
+        // Handle other errors
+        return res.status(500).json({
+            message: "Error retrieving books by title"
+        });
+    }
+});
+
 module.exports.general = public_users;
